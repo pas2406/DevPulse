@@ -590,18 +590,106 @@ h3 {
 }
 
 .plan {
+  position: relative;
   background: var(--ink-800);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 30px 26px;
   display: flex;
   flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.28s ease, box-shadow 0.32s ease, background 0.28s ease;
+}
+
+/* Halo lumineux qui apparaît au survol / focus (clippé aux coins arrondis) */
+.plan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: radial-gradient(
+    420px 220px at 50% -10%,
+    rgba(46, 230, 168, 0.16),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+}
+
+/* Ligne d'accent qui se déploie en haut de la carte */
+.plan::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 72%;
+  height: 2px;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--pulse),
+    var(--cyan),
+    transparent
+  );
+  transition: transform 0.34s ease;
+  pointer-events: none;
+}
+
+.plan > * {
+  position: relative;
+  z-index: 1;
+}
+
+.plan:hover,
+.plan:focus-within {
+  transform: translateY(-8px);
+  border-color: var(--pulse);
+  background: var(--ink-700);
+  box-shadow: 0 28px 66px -28px var(--glow), 0 0 0 1px rgba(46, 230, 168, 0.18);
+}
+
+.plan:hover::before,
+.plan:focus-within::before {
+  opacity: 1;
+}
+
+.plan:hover::after,
+.plan:focus-within::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+/* Le prix s'illumine quand la carte est active */
+.plan:hover .plan-price .amount,
+.plan:focus-within .plan-price .amount {
+  background: linear-gradient(120deg, var(--pulse-bright), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Les puces ✓ "respirent" légèrement à l'activation */
+.plan:hover li .check,
+.plan:focus-within li .check {
+  text-shadow: 0 0 12px var(--glow);
 }
 
 .plan.featured {
   border-color: var(--pulse);
   box-shadow: 0 20px 60px -28px var(--glow);
-  position: relative;
+}
+
+/* La carte mise en avant est déjà surélevée, et monte davantage à l'activation */
+@media (min-width: 920px) {
+  .plan.featured {
+    transform: translateY(-6px) scale(1.02);
+  }
+  .plan.featured:hover,
+  .plan.featured:focus-within {
+    transform: translateY(-12px) scale(1.025);
+  }
 }
 
 .plan-tag {
